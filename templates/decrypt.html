@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Decrypt</title>
+    <style>
+        body { background: #0d1117; color: white; font-family: sans-serif; text-align: center; padding-top: 100px; }
+        .box { background: #161b22; padding: 40px; display: inline-block; border-radius: 12px; border: 1px solid #30363d; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>Decrypt Vault File</h2>
+        <p>Upload Encrypted File (.enc):</p>
+        <input type="file" id="enc_file"><br>
+        <p>Upload Secret Key (.key):</p>
+        <input type="file" id="key_file"><br><br>
+        <button onclick="startDecryption()" style="padding: 10px 20px; cursor: pointer;">Decrypt File</button>
+        <p id="msg"></p>
+    </div>
+
+    <script>
+    async function startDecryption() {
+        const file = document.getElementById("enc_file").files[0];
+        const key = document.getElementById("key_file").files[0];
+
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("key", key);
+
+        const res = await fetch("/decrypt", {method: "POST", body: fd});
+        if(!res.ok) {
+            const err = await res.json();
+            document.getElementById("msg").style.color = "red";
+            document.getElementById("msg").innerText = err.error;
+            return;
+        }
+
+        const blob = await res.blob();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = file.name.replace(".enc","");
+        a.click();
+        document.getElementById("msg").style.color = "green";
+        document.getElementById("msg").innerText = "Decryption successful!";
+    }
+    </script>
+</body>
+</html>

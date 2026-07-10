@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Encrypt</title>
+    <style>
+        body { background: #0d1117; color: white; font-family: sans-serif; text-align: center; padding-top: 100px; }
+        .box { background: #161b22; padding: 40px; display: inline-block; border-radius: 12px; border: 1px solid #30363d; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>Generate Secure Key</h2>
+        <input type="file" id="file_input"><br><br>
+        <button onclick="startEncryption()" style="padding: 10px 20px; cursor: pointer;">Encrypt & Download Key</button>
+        <p id="msg" style="color: #8b949e;"></p>
+    </div>
+
+    <script>
+    async function startEncryption() {
+        const file = document.getElementById("file_input").files[0];
+        if(!file) return alert("Select a file!");
+
+        const fd = new FormData();
+        fd.append("file", file);
+
+        const res = await fetch("/encrypt", {method: "POST", body: fd});
+        const blob = await res.blob();
+
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = file.name + ".key";
+        a.click();
+
+        document.getElementById("msg").innerText = "Success! The file is locked in the vault. Keep your .key file safe!";
+    }
+    </script>
+</body>
+</html>
